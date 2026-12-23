@@ -36,6 +36,12 @@ export class Button {
     return { pressed, held: pressed || this.holding.size > 0 || this.tail > 0 };
   }
 
+  /** Whatever was pressed was meant for something else. Keys that are down stay down. */
+  forget(): void {
+    this.waiting.length = 0;
+    this.tail = 0;
+  }
+
   /** Let go of everything (the window lost focus). */
   release(): void {
     this.holding.clear();

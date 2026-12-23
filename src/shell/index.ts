@@ -8,13 +8,13 @@ import type { Sim } from '../sim/index.ts';
 import { ChaseCamera } from './camera.ts';
 import { Devices } from './devices.ts';
 import { Glass } from './glass.ts';
-import { Advice } from './advice.ts';
 import { Hud } from './hud.ts';
 import { Menu } from './menu.ts';
 import { defaultOptions, type Options } from './options.ts';
 import { PauseSwitch } from './pause.ts';
 import { MashDetector } from './press-queue.ts';
 import { SaveFile, storageOrNull } from './save.ts';
+import { Splash } from './splash.ts';
 import { toWorld } from './stick.ts';
 import { CSS } from './style.ts';
 
@@ -31,8 +31,8 @@ interface ShellSetup {
   pauseWhenAway: boolean;
   /** The window is the game's own and fills the screen already. */
   ownWindow: boolean;
-  /** Tell the player that a gamepad is best. */
-  advise: boolean;
+  /** Begin with the splash screen. */
+  splash: boolean;
   /** How to close the game or get back to the launcher that opened it, or null in a plain browser tab. */
   leave: (() => void) | null;
 }
@@ -47,15 +47,15 @@ export class Shell {
   private readonly options: Options;
   private readonly devices: Devices;
   private readonly hud = new Hud();
-  private readonly advice: Advice | null;
+  private readonly splash: Splash | null;
   private readonly menu: Menu;
   private readonly glass: Glass;
   private readonly mash = new MashDetector();
   private readonly pauseSwitch = new PauseSwitch();
   private deps: ShellDeps | null = null;
 
-  constructor(ui: HTMLElement, canvas: HTMLCanvasElement, { persist, pauseWhenAway, ownWindow, advise, leave }: ShellSetup) {
-    this.advice = advise ? new Advice() : null;
+  constructor(ui: HTMLElement, canvas: HTMLCanvasElement, { persist, pauseWhenAway, ownWindow, splash, leave }: ShellSetup) {
+    this.splash = splash ? new Splash() : null;
     this.save = new SaveFile(persist ? storageOrNull() : null);
     const saved = this.save.read();
     this.savedStars = saved.stars;
@@ -75,9 +75,9 @@ export class Shell {
       sound: kind => this.parts.audio.ui(kind),
       at: (x, y) => this.parts.renderer.at(x, y),
     });
-    this.glass = new Glass([...(this.advice ? [this.advice] : []), ...this.hud.layers, this.menu]);
+    this.glass = new Glass([...this.hud.layers, ...(this.splash ? [this.splash] : []), this.menu]);
     this.devices = new Devices(canvas, {
-      gesture: () => this.parts.audio.unlock(),
+      gesture: () => { this.parts.audio.unlock(); this.splash?.skip(); },
       pause: () => this.pause(),
       away: () => { if (pauseWhenAway) this.pause(); },
       menu: command => this.menu.command(command),
@@ -86,6 +86,8 @@ export class Shell {
   }
 
   get paused(): boolean { return this.pauseSwitch.paused; }
+  /** The splash screen is up: nothing in the world has happened yet. */
+  get waiting(): boolean { return this.splash?.visible ?? false; }
 
   /** Yaw the controls are relative to. Writable, for tests and for aiming screenshots. */
   get camYaw(): number { return this.camera.yaw; }
@@ -144,7 +146,11 @@ export class Shell {
   /** Once per rendered frame, before the ticks: read devices, turn the camera. */
   poll(dt: number): void {
     const turned = this.devices.poll(dt, this.options);
-    if (!this.paused) this.camera.turn(turned.yaw, turned.pitch);
+    if (this.paused) return;
+    if (this.splash?.visible) {
+      this.splash.update(dt);
+      if (!this.splash.visible) this.devices.forgetPresses();
+    } else this.camera.turn(turned.yaw, turned.pitch);
   }
 
   /** Once per tick: the input for it, with latched presses consumed. */
@@ -177,7 +183,6 @@ export class Shell {
     camera.fov = pose.fov;
     camera.updateProjectionMatrix();
     this.hud.update(frame, picture);
-    this.advice?.update(frame, this.devices.padSeen);
     this.menu.update(frame.dt, picture);
     const glass = this.glass.update(picture);
     this.parts.renderer.lay(glass.flat, glass.drawn);

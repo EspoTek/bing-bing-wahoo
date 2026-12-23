@@ -74,7 +74,6 @@ export class Devices {
   private padMenuReady = false;
   /** The browser does not let us see any. */
   private padsForbidden = false;
-  private seen = false;
 
   constructor(canvas: HTMLCanvasElement, on: DeviceEvents) {
     this.canvas = canvas;
@@ -205,9 +204,6 @@ export class Devices {
 
   // ------------------------------------------------------------ gamepads
 
-  /** There is a gamepad we can use. Browsers say nothing about one before a button on it is pressed. */
-  get padSeen(): boolean { return this.seen; }
-
   /**
    * What is plugged in. A page that came over plain http has no such function in some browsers, and one inside another page may not be allowed to call it. Neither is an
    * error: the game is played without pads then, and says so once.
@@ -232,7 +228,6 @@ export class Devices {
     const down = new Set<string>();
     for (const pad of this.pads()) {
       if (!pad || pad.mapping !== 'standard') continue;
-      this.seen = true;
       // Two axes to a stick. The pads of 1991 have one stick, which is a cross, and are "standard" as well.
       const [lx, ly, rx, ry] = pad.axes;
       if (pad.axes.length >= 2) stick = stronger(stick, deadzone(lx!, -ly!));
@@ -294,6 +289,9 @@ export class Devices {
     this.mouseX = this.mouseY = 0;
     return { yaw, pitch };
   }
+
+  /** The presses so far were for the splash screen. What is held down stays held. */
+  forgetPresses(): void { for (const b of Object.values(this.buttons)) b.forget(); }
 
   /** Where the player is steering, relative to the camera. */
   stick(): Stick {

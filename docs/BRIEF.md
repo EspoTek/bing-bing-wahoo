@@ -51,8 +51,10 @@ egg shapes or growing, and don't rework the animation without being asked.
 
 > Can you also publish it to bingbingwahoo.56bits.com.au, with a recommendation that people use gamepad?
 
-So the site says BEST WITH A GAMEPAD when a visitor lands (`src/shell/advice.ts`), until a gamepad is seen or they have been moving for a few seconds. It is the only
-exception to "no intro text", it is about hardware and not about how to play, and the Steam version doesn't have it.
+> Can you just make it a splash screen, a couple of seconds long, before dropping him in?
+
+So the site opens on BEST WITH A GAMEPAD (`src/shell/splash.ts`) for about two seconds, or until something is pressed, and then he falls out of the sky as always. It is the
+only exception to "no intro text", it is about hardware and not about how to play, and the Steam version doesn't have it.
 
 ## What that means
 
@@ -62,7 +64,7 @@ exception to "no intro text", it is about hardware and not about how to play, an
 2. **Never tell them.** No title screen, no intro, no tutorial, no hints, no tooltips, no glitch names on
    screen, no achievements, no signs with advice. The world may *show*: an NPC in the background who does
    backwards long jumps up a staircase for ever says everything without a word.
-   The only words anywhere are in the pause menu (plain settings and a plain list of buttons), and BEST WITH A GAMEPAD on the site.
+   The only words anywhere are in the pause menu (plain settings and a plain list of buttons), and the site's splash screen.
 3. **The base controls are genuinely good.** Tight, smooth, acrobatic, SM64's full move set. The jank is on top
    of excellent movement, never instead of it. Input is never dropped or delayed; the glitches are things the
    player *does*, not things that happen to them at random. The same input gives the same result every time.

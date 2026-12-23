@@ -14,7 +14,7 @@
 | `camera-math.ts` | Vectors, view axes. |
 | `glass.ts` | `Glass`: puts everything flat together on one canvas as big as the small picture, which the renderer lays over the world, so that it goes through the same tube. A `Layer` says when it is `stale`. |
 | `hud.ts`, `party.ts` | Counters; what happens when the last star is taken. |
-| `advice.ts` | BEST WITH A GAMEPAD, for visitors of the site. Leaves when a gamepad is seen, or a few seconds after they start to move. Not in the program (`#desktop`) or with `#manual`. |
+| `splash.ts` | BEST WITH A GAMEPAD, two seconds before he is dropped in. No time passes in the world meanwhile. Any press ends it, and does nothing else. Not in the program (`#desktop`) or with `#manual`. |
 | `menu.ts` | The pause menu. Pages and rows are data in the constructor. |
 | `options.ts` | Every setting: label, range, step, default. The menu and the save are made from it. |
 | `save.ts` | localStorage `bing-bing-wahoo`. |

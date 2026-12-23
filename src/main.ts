@@ -36,7 +36,7 @@ const level = buildLevel();
 const manual = flags.has('manual');
 const desktop = flags.has('desktop');
 const shell = new Shell(ui, canvas, {
-  persist: !flags.has('nosave') && !flags.has('tas'), pauseWhenAway: !manual, ownWindow: desktop, advise: !desktop && !manual,
+  persist: !flags.has('nosave') && !flags.has('tas'), pauseWhenAway: !manual, ownWindow: desktop, splash: !desktop && !manual,
   leave: desktop ? () => close() : flags.has('palette') ? () => history.back() : null,
 });
 const starIds = level.entities.flatMap(e => (e.kind === 'star' ? [e.id] : []));
@@ -114,14 +114,15 @@ function loop(now: number): void {
   const events: SimEvent[] = [];
   renderer.keepUp(dt, work);
   shell.poll(dt);
-  if (!shell.paused) {
+  if (!shell.paused && !shell.waiting) {
     accumulator += dt;
     while (accumulator >= TICK) {
       accumulator -= TICK;
       events.push(...tick(shell.sample()));
     }
   }
-  present(events, dt, accumulator / TICK);
+  // No time passes behind the splash screen, not even for the camera: the drop is the same with and without it.
+  present(events, shell.waiting && !shell.paused ? 0 : dt, accumulator / TICK);
   work = (performance.now() - began) / 1000;
 }
 

@@ -40,13 +40,12 @@ describe('gamepads', () => {
       expect(said).toHaveBeenCalledTimes(1);
     }
   });
-  it('knows of a pad once there is one it can use, and goes on knowing', () => {
-    const d = devices();
-    const seen = (...pads: (object | null)[]) => { browser({ getGamepads: () => pads }); d.poll(1 / 60, defaultOptions()); return d.padSeen; };
-    expect(seen(null)).toBe(false);
-    expect(seen({ ...pad([0, 0]), mapping: '' })).toBe(false);
-    expect(seen(pad([0, 0]))).toBe(true);
-    expect(seen(null)).toBe(true);
+  it('a press that ended the splash screen is not a jump, and the button counts again as soon as it is pressed anew', () => {
+    const d = devices(), show = (...pressed: number[]) => { browser({ getGamepads: () => [pad([0, 0], pressed)] }); d.poll(1 / 60, defaultOptions()); };
+    show(0); d.forgetPresses();
+    expect(d.buttons.jump.take()).toEqual({ pressed: false, held: true });
+    show(); show(0);
+    expect(d.buttons.jump.take()).toEqual({ pressed: true, held: true });
   });
   it('any other error is an error', () => {
     browser({ getGamepads() { throw new TypeError('no'); } });
