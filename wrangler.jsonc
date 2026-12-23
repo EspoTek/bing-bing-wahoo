@@ -1,0 +1,9 @@
+{
+  // Static hosting of the built game (dist/ from `npm run build`). Deploy with `npm run deploy`; the account comes from CLOUDFLARE_ACCOUNT_ID.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bing-bing-wahoo",
+  "compatibility_date": "2026-12-20",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "bingbingwahoo.56bits.com.au", "custom_domain": true }],
+  "workers_dev": false
+}
