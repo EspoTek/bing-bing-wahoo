@@ -37,6 +37,23 @@ What that rules out and in (this outranks anything older in this file or in any 
   (stuttering buffers, tape stops, bit crushing, drop-outs).
 - **A CRT filter** over the whole picture, always on by default, with its strength in the options.
 
+### About the animation, verbatim (2026-12-23)
+
+> Ohhh, eggnog is eggdog. It was auto corrected
+
+> Those screenshots don't look great. I wasn't wanting the ridiculous stretchyness but just the jank in the animations. Previous one was great.
+
+The first reading of "eggdog" was a round in which bodies melted into eggs and sausages, swayed on the beat and grew to the clouds. The owner turned it down and it was
+taken out again, all of it. What the reference means is the jank of the movement, and **the animation as it was before that round is the approved one**: don't add stretching,
+egg shapes or growing, and don't rework the animation without being asked.
+
+### Publishing it, verbatim (2026-12-23)
+
+> Can you also publish it to bingbingwahoo.56bits.com.au, with a recommendation that people use gamepad?
+
+So the site says BEST WITH A GAMEPAD when a visitor lands (`src/shell/advice.ts`), until a gamepad is seen or they have been moving for a few seconds. It is the only
+exception to "no intro text", it is about hardware and not about how to play, and the Steam version doesn't have it.
+
 ## What that means
 
 1. **The secret is the game.** The player is dropped into a world and sees stars. Some can be walked to. Most
@@ -45,7 +62,7 @@ What that rules out and in (this outranks anything older in this file or in any 
 2. **Never tell them.** No title screen, no intro, no tutorial, no hints, no tooltips, no glitch names on
    screen, no achievements, no signs with advice. The world may *show*: an NPC in the background who does
    backwards long jumps up a staircase for ever says everything without a word.
-   The only words anywhere are in the pause menu (plain settings and a plain list of buttons).
+   The only words anywhere are in the pause menu (plain settings and a plain list of buttons), and BEST WITH A GAMEPAD on the site.
 3. **The base controls are genuinely good.** Tight, smooth, acrobatic, SM64's full move set. The jank is on top
    of excellent movement, never instead of it. Input is never dropped or delayed; the glitches are things the
    player *does*, not things that happen to them at random. The same input gives the same result every time.
@@ -71,8 +88,7 @@ From the wikis about RubberFruit's videos (Painis Cupcake, Heavy's Pizza Song):
 - Ragdolls: limp bodies that fold wrongly, spaz against geometry, and stretch.
 - Music with the feel of N64/SNES platformers.
 
-"Eggnog": no animator of that name could be found. Treated as more of the same genre: surreal, greasy, rubbery,
-uncomfortable close-ups, everything slightly moist. (Say so in reports; don't invent facts about it.)
+"Eggnog" was autocorrect for Eggdog, zamsire's Source Filmmaker shorts. Only the jank of the movement is meant; see "About the animation" above.
 
 **Original characters only.** No Nintendo, Valve or Rare characters, names, logos, sounds or textures. Evoke the genre;
 copy nobody. The hero is ours: see "The hero" below.
@@ -180,10 +196,10 @@ a low arch next to the start, paper-thin walls with a star visible behind them, 
 - `pauseBuffer` and `propFly` alone reached most stars, which made every other glitch pointless. They now get tired: four full pause jumps per flight, then
   each half as high as the last; a carried crate lifts for 300 ticks, then sinks until it has stood on something. (`unhinged` lifts both limits.)
 - `overflow` is at 2^15 (32,768), not 2^20, which nobody could ever have reached.
-- "Eggnog" could not be identified. If the owner explains it, start there.
 - The pause menu lists plain buttons only. Nothing in the game names or hints at a technique in words.
 - TAS routes are walkthroughs, so they exist in development only; the built game does not contain them.
-- LEAVE and Q in the pause menu exist only when the game was opened from Omarchy's Game Vibes launcher, which passes `#palette=` in the address. A browser tab with
+- LEAVE and Q in the pause menu exist only when there is somewhere to go: in the program that Steam starts (`desktop/`, `#desktop`), where it closes the window, and when the
+  game was opened from Omarchy's Game Vibes launcher, which passes `#palette=` in the address. A browser tab with
   some history is not a launcher, and Q is also the turn-the-camera key.
 - Star hints (the routes) live in `docs/LEVEL.md`, not in the level data: the built game must not contain a walkthrough.
 - The only plain words outside the menu: if the game cannot start, one line says why (`src/shell/failure.ts`), and a damaged save can be deleted with one button.

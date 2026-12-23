@@ -6,6 +6,7 @@
  *   stars=N      start with the first N stars  nosave          neither read nor write the save
  *   tas=name     play a TAS route (dev only)   manual          no real-time loop; drive with __bbw.advance()
  *   palette=...  given by Omarchy's Game Vibes launcher, which is a page to go back to: the menu has LEAVE then
+ *   desktop      given by desktop/main.mjs, a program with a full-screen window of its own: LEAVE closes it, and FULL SCREEN is not offered
  */
 import { started } from './shell/failure.ts'; // before everything that might fail
 import { Vector3 } from 'three';
@@ -33,7 +34,11 @@ const renderer = new Renderer(canvas, context);
 await painters.begun;
 const level = buildLevel();
 const manual = flags.has('manual');
-const shell = new Shell(ui, canvas, { persist: !flags.has('nosave') && !flags.has('tas'), pauseWhenAway: !manual, leave: flags.has('palette') ? () => history.back() : null });
+const desktop = flags.has('desktop');
+const shell = new Shell(ui, canvas, {
+  persist: !flags.has('nosave') && !flags.has('tas'), pauseWhenAway: !manual, ownWindow: desktop, advise: !desktop && !manual,
+  leave: desktop ? () => close() : flags.has('palette') ? () => history.back() : null,
+});
 const starIds = level.entities.flatMap(e => (e.kind === 'star' ? [e.id] : []));
 const collected = flags.has('stars') ? starIds.slice(0, Number(flags.get('stars')))
   // An update may have removed or renamed stars that a save still names.

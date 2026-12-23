@@ -1,0 +1,7 @@
+#!/bin/bash
+# What Steam runs. Steam's overlay and libraries are left out: a browser engine misbehaves with them loaded into it.
+# The streaming display and its encoder are on the NVIDIA card, so the game draws there too, through ANGLE's plain gl.
+unset LD_PRELOAD LD_LIBRARY_PATH
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+# The machine may be busy with other work; the game goes ahead of it.
+exec systemd-run --user --scope --quiet --slice=app.slice -p CPUWeight=5000 "$(dirname "$(readlink -f "$0")")/engine" --ozone-platform=x11 --use-angle=gl --ignore-gpu-blocklist --force-device-scale-factor=1 "$@"

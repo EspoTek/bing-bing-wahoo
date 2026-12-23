@@ -14,8 +14,10 @@ interface MenuHost {
   resume(byMouse: boolean): void;
   respawn(byMouse: boolean): void;
   startOver(): void;
-  /** Null when there is no page to go back to. */
+  /** Null when there is nowhere to go. */
   readonly leave: (() => void) | null;
+  /** Then FULL SCREEN is not a choice. */
+  readonly ownWindow: boolean;
   sound(kind: 'move' | 'ok' | 'back'): void;
   /** The pixel of the picture that is seen at a place on the page. */
   at(clientX: number, clientY: number): [number, number];
@@ -96,7 +98,7 @@ export class Menu implements Layer {
           { kind: 'slider', key: 'master' }, { kind: 'slider', key: 'music' }, { kind: 'slider', key: 'sound' },
           { kind: 'slider', key: 'mouseSpeed' }, { kind: 'slider', key: 'padSpeed' }, this.toggle('invertY'),
           { kind: 'slider', key: 'weirdness' }, { kind: 'slider', key: 'crt' }, { kind: 'slider', key: 'resolution' },
-          { kind: 'toggle', label: 'FULL SCREEN', get: () => document.fullscreenElement !== null, set: setFullscreen },
+          ...(host.ownWindow ? [] : [{ kind: 'toggle', label: 'FULL SCREEN', get: () => document.fullscreenElement !== null, set: setFullscreen } as const]),
           back,
         ],
       },

@@ -40,6 +40,14 @@ describe('gamepads', () => {
       expect(said).toHaveBeenCalledTimes(1);
     }
   });
+  it('knows of a pad once there is one it can use, and goes on knowing', () => {
+    const d = devices();
+    const seen = (...pads: (object | null)[]) => { browser({ getGamepads: () => pads }); d.poll(1 / 60, defaultOptions()); return d.padSeen; };
+    expect(seen(null)).toBe(false);
+    expect(seen({ ...pad([0, 0]), mapping: '' })).toBe(false);
+    expect(seen(pad([0, 0]))).toBe(true);
+    expect(seen(null)).toBe(true);
+  });
   it('any other error is an error', () => {
     browser({ getGamepads() { throw new TypeError('no'); } });
     expect(() => devices().poll(1 / 60, defaultOptions())).toThrow(TypeError);

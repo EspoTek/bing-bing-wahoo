@@ -1,6 +1,6 @@
 # Bing Bing Wahoo
 
-**Play it: https://bingbingwahoo.56bits.com.au** (keyboard and mouse, or a gamepad)
+**Play it: https://bingbingwahoo.56bits.com.au**, with a gamepad if you have one. Keyboard and mouse work too.
 
 A 3D platformer in homage to the broken strategies of old speedruns, acted out by people from a cursed Garry's Mod video and watched on an old television.
 You are dropped on an island with thirty stars and told nothing.
@@ -17,6 +17,8 @@ npm run build      # dist/index.html
 npm test           # about 8 minutes: physics, level, routes to every star, camera, sound, rendering
 npm run deploy     # Cloudflare Worker with static files; needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 ```
+
+`desktop/install.sh` packs it as a Linux program (Electron) for a Steam library, to be played on a television through Moonlight; its comments say how to add it.
 
 | | |
 |---|---|

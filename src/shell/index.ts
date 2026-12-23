@@ -8,6 +8,7 @@ import type { Sim } from '../sim/index.ts';
 import { ChaseCamera } from './camera.ts';
 import { Devices } from './devices.ts';
 import { Glass } from './glass.ts';
+import { Advice } from './advice.ts';
 import { Hud } from './hud.ts';
 import { Menu } from './menu.ts';
 import { defaultOptions, type Options } from './options.ts';
@@ -28,7 +29,11 @@ interface ShellSetup {
   persist: boolean;
   /** Pause when the player turns to another window. Not when a script holds the clock. */
   pauseWhenAway: boolean;
-  /** How to get back to the launcher that opened the game, or null if none did. */
+  /** The window is the game's own and fills the screen already. */
+  ownWindow: boolean;
+  /** Tell the player that a gamepad is best. */
+  advise: boolean;
+  /** How to close the game or get back to the launcher that opened it, or null in a plain browser tab. */
   leave: (() => void) | null;
 }
 
@@ -42,13 +47,15 @@ export class Shell {
   private readonly options: Options;
   private readonly devices: Devices;
   private readonly hud = new Hud();
+  private readonly advice: Advice | null;
   private readonly menu: Menu;
   private readonly glass: Glass;
   private readonly mash = new MashDetector();
   private readonly pauseSwitch = new PauseSwitch();
   private deps: ShellDeps | null = null;
 
-  constructor(ui: HTMLElement, canvas: HTMLCanvasElement, { persist, pauseWhenAway, leave }: ShellSetup) {
+  constructor(ui: HTMLElement, canvas: HTMLCanvasElement, { persist, pauseWhenAway, ownWindow, advise, leave }: ShellSetup) {
+    this.advice = advise ? new Advice() : null;
     this.save = new SaveFile(persist ? storageOrNull() : null);
     const saved = this.save.read();
     this.savedStars = saved.stars;
@@ -64,10 +71,11 @@ export class Shell {
       respawn: byMouse => { this.parts.sim.respawn(); this.resume(byMouse); },
       startOver: () => this.startOver(),
       leave,
+      ownWindow,
       sound: kind => this.parts.audio.ui(kind),
       at: (x, y) => this.parts.renderer.at(x, y),
     });
-    this.glass = new Glass([...this.hud.layers, this.menu]);
+    this.glass = new Glass([...(this.advice ? [this.advice] : []), ...this.hud.layers, this.menu]);
     this.devices = new Devices(canvas, {
       gesture: () => this.parts.audio.unlock(),
       pause: () => this.pause(),
@@ -169,6 +177,7 @@ export class Shell {
     camera.fov = pose.fov;
     camera.updateProjectionMatrix();
     this.hud.update(frame, picture);
+    this.advice?.update(frame, this.devices.padSeen);
     this.menu.update(frame.dt, picture);
     const glass = this.glass.update(picture);
     this.parts.renderer.lay(glass.flat, glass.drawn);

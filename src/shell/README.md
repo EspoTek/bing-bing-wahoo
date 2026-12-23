@@ -14,6 +14,7 @@
 | `camera-math.ts` | Vectors, view axes. |
 | `glass.ts` | `Glass`: puts everything flat together on one canvas as big as the small picture, which the renderer lays over the world, so that it goes through the same tube. A `Layer` says when it is `stale`. |
 | `hud.ts`, `party.ts` | Counters; what happens when the last star is taken. |
+| `advice.ts` | BEST WITH A GAMEPAD, for visitors of the site. Leaves when a gamepad is seen, or a few seconds after they start to move. Not in the program (`#desktop`) or with `#manual`. |
 | `menu.ts` | The pause menu. Pages and rows are data in the constructor. |
 | `options.ts` | Every setting: label, range, step, default. The menu and the save are made from it. |
 | `save.ts` | localStorage `bing-bing-wahoo`. |
@@ -34,7 +35,7 @@
 - Pads: only those the browser maps as `standard`. Crouch triggers have hysteresis. Fewer than four axes: no right stick. No `getGamepads`, or not allowed to call it (plain http, embedded pages): no pads, said once in the console.
 
 - Another window: everything is let go of and the game pauses, pointer lock or not. Not with `#manual`: whoever holds the clock may look away.
-- LEAVE and Q in the menu are there only when a launcher opened the page (`#palette=`).
+- LEAVE and Q in the menu are there only when a launcher opened the page (`#palette=`), or in the program (`#desktop`), where they close the window.
 
 ## Pausing is a move
 
